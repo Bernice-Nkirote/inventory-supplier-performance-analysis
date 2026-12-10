@@ -416,6 +416,102 @@ assert catalogue_items["base_uom_id"].isin(
     units_of_measure["id"]
 ).all()
 
+# 6. Supplier master data
+
+import random
+from config import NUM_SUPPLIERS, RANDOM_SEED
+
+supplier_rng = random.Random(RANDOM_SEED)
+
+local_supplier_count = int(NUM_SUPPLIERS * 0.80)
+
+supplier_records = []
+
+for i in range(1, NUM_SUPPLIERS + 1):
+
+    is_local = i <= local_supplier_count
+
+    if is_local:
+        country = "KE"
+        currency = "KES"
+        payment_terms = supplier_rng.choices(
+            [0, 7, 14, 30],
+            weights=[60, 10, 10, 20],
+            k=1
+        )[0]
+
+        name = f"Local Auto Components {i:03d}"
+
+    else:
+        country = "CN"
+        currency = "USD"
+        payment_terms = supplier_rng.choices(
+            [0, 30, 60],
+            weights=[70, 20, 10],
+            k=1
+        )[0]
+
+        name = f"International Machinery Parts {i:03d}"
+
+    supplier_records.append({
+        "id": generate_id(f"supplier-{i}"),
+        "company_id": company_id,
+        "name": name,
+        "currency": currency,
+        "payment_terms_days": payment_terms,
+        "country_code": country,
+        "is_active": True
+    })
+
+suppliers = pd.DataFrame(supplier_records)
+
+# Validate supplier data
+assert len(suppliers) == NUM_SUPPLIERS
+assert suppliers["id"].is_unique
+assert suppliers["name"].is_unique
+assert suppliers["payment_terms_days"].ge(0).all()
+
+# 7. Customer master data
+
+from config import NUM_CUSTOMERS
+
+customer_rng = random.Random(RANDOM_SEED + 1)
+
+customer_types = [
+    "MECHANIC",
+    "GARAGE",
+    "INDIVIDUAL",
+    "RETAILER"
+]
+
+customer_weights = [40, 30, 20, 10]
+
+customer_records = []
+
+for i in range(1, NUM_CUSTOMERS + 1):
+
+    customer_type = customer_rng.choices(
+        customer_types,
+        weights=customer_weights,
+        k=1
+    )[0]
+
+    customer_records.append({
+        "id": generate_id(f"customer-{i}"),
+        "company_id": company_id,
+        "name": f"{customer_type.title()} {i:05d}",
+        "customer_type": customer_type
+    })
+
+customers = pd.DataFrame(customer_records)
+
+# Validate customer data
+assert len(customers) == NUM_CUSTOMERS
+assert customers["id"].is_unique
+assert customers["customer_type"].isin(
+    customer_types
+).all()
+
 
 # Export master data
 def export_table(dataframe, table_name):
@@ -441,5 +537,7 @@ if __name__ == "__main__":
 
     export_table(warehouses, "warehouses")
     export_table(catalogue_items, "catalogue_items")
+    export_table(suppliers, "suppliers")
+    export_table(customers, "customers")
 
-    print("\nFoundation master data generated successfully.")
+    print("\nMaster data generated successfully.")
