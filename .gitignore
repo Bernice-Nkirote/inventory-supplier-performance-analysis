@@ -25,6 +25,6 @@ __pycache__/
 Thumbs.db
 
 # Generated datasets
-data/raw/*.csv
-data/processed/*.csv
+data/raw/**/*.csv
+data/processed/**/*.csv
 
