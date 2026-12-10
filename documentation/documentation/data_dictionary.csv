@@ -1,0 +1,181 @@
+﻿table,grain,source,column,data_type,key_or_constraint,nullable,description
+companies,One fictional business,Tendaflow: company.py,id,UUID,PK,NO,Company identifier
+companies,One fictional business,Tendaflow: company.py,name,TEXT,,NO,Fictional business name
+companies,One fictional business,Tendaflow: company.py,currency,CHAR(3),,NO,Reporting currency KES
+inventory_categories,One product category,Tendaflow: inventory_master.py,id,UUID,PK,NO,Category identifier
+inventory_categories,One product category,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company
+inventory_categories,One product category,Tendaflow: inventory_master.py,name,TEXT,,NO,Category name
+units_of_measure,One unit,Tendaflow: inventory_master.py,id,UUID,PK,NO,Unit identifier
+units_of_measure,One unit,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company
+units_of_measure,One unit,Tendaflow: inventory_master.py,code,TEXT,,NO,Base unit code
+units_of_measure,One unit,Tendaflow: inventory_master.py,name,TEXT,,NO,Unit name
+suppliers,One supplier,Adapted: supplier.py,id,UUID,PK,NO,Supplier identifier
+suppliers,One supplier,Adapted: supplier.py,company_id,UUID,FK companies.id,NO,Owning company
+suppliers,One supplier,Adapted: supplier.py,name,TEXT,,NO,Fictional supplier name
+suppliers,One supplier,Adapted: supplier.py,currency,CHAR(3),,NO,Default currency
+suppliers,One supplier,Adapted: supplier.py,payment_terms_days,INTEGER,,NO,Agreed credit period
+suppliers,One supplier,Adapted: supplier.py,country_code,CHAR(2),,NO,Sourcing country (extension)
+suppliers,One supplier,Adapted: supplier.py,is_active,BOOLEAN,,NO,Current active flag
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),id,UUID,PK,NO,Product identifier
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),company_id,UUID,FK companies.id,NO,Owning company
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),sku,TEXT,"UQ company_id,sku",NO,Internal SKU
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),name,TEXT,,NO,Product name and specification
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),category_id,UUID,FK inventory_categories.id,NO,Product category
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),base_uom_id,UUID,FK units_of_measure.id,NO,Quantity unit
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),preferred_supplier_id,UUID,FK suppliers.id,YES,Preferred source
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),manufacturer,TEXT,,YES,Brand or fictional manufacturer
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),manufacturer_part_number,TEXT,,YES,Part reference
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),batch_tracking_enabled,BOOLEAN,,NO,Whether commercial batch tracking is required
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),is_active,BOOLEAN,,NO,Active at cutoff
+warehouses,One warehouse,Tendaflow: inventory_master.py,id,UUID,PK,NO,Warehouse identifier
+warehouses,One warehouse,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company
+warehouses,One warehouse,Tendaflow: inventory_master.py,code,TEXT,"UQ company_id,code",NO,Warehouse code
+warehouses,One warehouse,Tendaflow: inventory_master.py,name,TEXT,,NO,Warehouse name
+supplier_products,One supplier-SKU sourcing option,Extension,supplier_id,UUID,PK; FK suppliers.id,NO,Supplier
+supplier_products,One supplier-SKU sourcing option,Extension,item_id,UUID,PK; FK catalogue_items.id,NO,Product
+supplier_products,One supplier-SKU sourcing option,Extension,supplier_part_number,TEXT,,YES,Supplier product reference
+supplier_products,One supplier-SKU sourcing option,Extension,unit_purchase_price,"NUMERIC(18,4)",,NO,Current quote per base unit
+supplier_products,One supplier-SKU sourcing option,Extension,currency_code,CHAR(3),,NO,Quote currency
+supplier_products,One supplier-SKU sourcing option,Extension,standard_lead_time_days,INTEGER,,NO,Expected end-to-end days
+supplier_products,One supplier-SKU sourcing option,Extension,minimum_order_quantity,"NUMERIC(18,6)",,NO,Minimum quantity in base units
+supplier_products,One supplier-SKU sourcing option,Extension,is_active,BOOLEAN,,NO,Current sourcing option
+supplier_products,One supplier-SKU sourcing option,Extension,price_updated_at,TIMESTAMPTZ,,NO,Quote effective timestamp
+item_procurement_policies,One SKU-warehouse policy version,Extension,id,UUID,PK,NO,Policy version
+item_procurement_policies,One SKU-warehouse policy version,Extension,item_id,UUID,FK catalogue_items.id,NO,Product
+item_procurement_policies,One SKU-warehouse policy version,Extension,warehouse_id,UUID,FK warehouses.id,NO,Warehouse
+item_procurement_policies,One SKU-warehouse policy version,Extension,effective_from,DATE,,NO,Policy start inclusive
+item_procurement_policies,One SKU-warehouse policy version,Extension,effective_to,DATE,,YES,Policy end exclusive
+item_procurement_policies,One SKU-warehouse policy version,Extension,policy_type,TEXT,,NO,"ROP, DEPLETION or BUY_TO_ORDER"
+item_procurement_policies,One SKU-warehouse policy version,Extension,safety_stock,"NUMERIC(18,6)",,YES,Buffer for ROP only
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,id,UUID,PK,NO,Setting identifier
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,policy_id,UUID,FK item_procurement_policies.id; UQ,NO,Policy version (extension)
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,company_id,UUID,FK companies.id,NO,Owning company
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,item_id,UUID,FK catalogue_items.id,NO,Product
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,warehouse_id,UUID,FK warehouses.id,NO,Warehouse
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,reorder_level,"NUMERIC(18,6)",,NO,Trigger inventory position
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,desired_reorder_quantity,"NUMERIC(18,6)",,NO,Target order quantity
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,updated_at,TIMESTAMPTZ,,NO,Setting timestamp
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,id,UUID,PK,NO,Purchase order ID
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,company_id,UUID,FK companies.id,NO,Owning company
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,supplier_id,UUID,FK suppliers.id,NO,Supplier
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,warehouse_id,UUID,FK warehouses.id,NO,Destination (extension)
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,po_number,TEXT,"UQ company_id,po_number",NO,Order reference
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,issued_at,TIMESTAMPTZ,,NO,Order issue time
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,expected_delivery_date,DATE,,NO,Original requested receipt date
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,supplier_proposed_delivery_date,DATE,,YES,Supplier proposed date
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,agreed_delivery_date,DATE,,NO,Final agreed baseline before delivery (extension)
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,currency,CHAR(3),,NO,Order currency
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,exchange_rate,"NUMERIC(18,6)",,NO,KES per currency unit
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,total_amount,"NUMERIC(18,4)",,NO,Sum of line amounts in order currency
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,status,TEXT,,NO,"OPEN, PARTIAL, COMPLETE or CANCELLED (simulation)"
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,purchase_reason,TEXT,,NO,"ROP, DEPLETION, BUY_TO_ORDER, EMERGENCY or SPECULATIVE (extension)"
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,transport_responsibility,TEXT,,NO,BUYER or SUPPLIER (extension)
+customer_requests,One observed customer request for one SKU,Extension,id,UUID,PK,NO,Request ID
+customer_requests,One observed customer request for one SKU,Extension,customer_id,UUID,FK customers.id,NO,Customer
+customer_requests,One observed customer request for one SKU,Extension,item_id,UUID,FK catalogue_items.id,NO,Requested SKU
+customer_requests,One observed customer request for one SKU,Extension,warehouse_id,UUID,FK warehouses.id,NO,Fulfilment site
+customer_requests,One observed customer request for one SKU,Extension,requested_at,TIMESTAMPTZ,,NO,Request timestamp
+customer_requests,One observed customer request for one SKU,Extension,quantity_requested,"NUMERIC(18,6)",,NO,Requested units
+customer_requests,One observed customer request for one SKU,Extension,available_quantity,"NUMERIC(18,6)",,NO,Available unreserved units at request
+customer_requests,One observed customer request for one SKU,Extension,quoted_unit_price_kes,"NUMERIC(18,4)",,NO,Quoted selling price
+customer_requests,One observed customer request for one SKU,Extension,quantity_lost,"NUMERIC(18,6)",,NO,Confirmed abandoned units at cutoff
+customer_requests,One observed customer request for one SKU,Extension,status,TEXT,,NO,"FULFILLED, PARTIAL, LOST or PENDING"
+customer_requests,One observed customer request for one SKU,Extension,unfulfilled_reason,TEXT,,YES,"STOCKOUT, CUSTOMER_CANCELLED or other recorded reason"
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,id,UUID,PK,NO,Order line ID
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,company_id,UUID,FK companies.id,NO,Owning company
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,purchase_order_id,UUID,FK purchase_orders.id,NO,Order header
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,catalogue_item_id,UUID,FK catalogue_items.id,NO,SKU known before receipt (extension)
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,request_id,UUID,FK customer_requests.id,YES,Buy-to-order request (extension)
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,item_name,TEXT,,NO,Description at order time
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,quantity,"NUMERIC(18,6)",,NO,Ordered base units
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,unit_price,"NUMERIC(18,4)",,NO,Price in order currency
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,total_price,"NUMERIC(18,4)",,NO,Quantity times price
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),id,UUID,PK,NO,Receipt ID
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),company_id,UUID,FK companies.id,NO,Owning company
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),purchase_order_id,UUID,FK purchase_orders.id,NO,Order
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),grn_number,TEXT,"UQ company_id,grn_number",NO,Goods receipt reference
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),warehouse_id,UUID,FK warehouses.id,NO,Receipt site
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),received_at,TIMESTAMPTZ,,NO,Physical arrival time
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),id,UUID,PK,NO,Receipt line ID
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),company_id,UUID,FK companies.id,NO,Owning company
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),delivery_id,UUID,FK purchase_order_deliveries.id,NO,Receipt header
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),purchase_order_item_id,UUID,FK purchase_order_items.id,NO,Original order line
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),catalogue_item_id,UUID,FK catalogue_items.id,NO,Received SKU
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_received,"NUMERIC(18,6)",,NO,Physical quantity
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_accepted,"NUMERIC(18,6)",,NO,Conforming accepted units
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_rejected,"NUMERIC(18,6)",,NO,Non-damage rejected units
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_damaged,"NUMERIC(18,6)",,NO,Damaged units counted separately
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),exception_reason,TEXT,,YES,Reason for discrepancy
+supplier_logistics_events,One logistics milestone for a receipt,Extension,id,UUID,PK,NO,Event ID
+supplier_logistics_events,One logistics milestone for a receipt,Extension,delivery_id,UUID,FK purchase_order_deliveries.id,NO,Shipment receipt
+supplier_logistics_events,One logistics milestone for a receipt,Extension,event_type,TEXT,,NO,"READY, DISPATCH, CUSTOMS_CLEARANCE or ARRIVAL"
+supplier_logistics_events,One logistics milestone for a receipt,Extension,occurred_at,TIMESTAMPTZ,,NO,Actual milestone time
+supplier_logistics_events,One logistics milestone for a receipt,Extension,delay_reason,TEXT,,YES,"Recorded reason, not inferred blame"
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,id,UUID,PK,NO,Internal lot ID
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,Product
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,delivery_item_id,UUID,FK purchase_order_delivery_items.id,NO,Source receipt line
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,batch_reference,TEXT,UQ,NO,Internal receipt lot reference
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,manufacturer_batch_number,TEXT,,YES,External batch if recorded
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,quantity_accepted,"NUMERIC(18,6)",,NO,Accepted units in lot
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,landed_unit_cost_kes,"NUMERIC(18,4)",,NO,Acquisition cost per unit including allocated inbound costs
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,expiry_date,DATE,,YES,Expiry if applicable
+customers,One fictional customer,Extension,id,UUID,PK,NO,Customer ID
+customers,One fictional customer,Extension,company_id,UUID,FK companies.id,NO,Owning company
+customers,One fictional customer,Extension,name,TEXT,,NO,Fictional customer name
+customers,One fictional customer,Extension,customer_type,TEXT,,NO,"MECHANIC, GARAGE, RETAILER or INDIVIDUAL"
+sales_orders,One customer sale or replacement,Extension,id,UUID,PK,NO,Sale identifier
+sales_orders,One customer sale or replacement,Extension,customer_id,UUID,FK customers.id,NO,Customer
+sales_orders,One customer sale or replacement,Extension,warehouse_id,UUID,FK warehouses.id,NO,Selling site
+sales_orders,One customer sale or replacement,Extension,sold_at,TIMESTAMPTZ,,NO,Fulfilment timestamp
+sales_orders,One customer sale or replacement,Extension,sale_type,TEXT,,NO,SALE or REPLACEMENT
+sales_order_items,One sold SKU line,Extension,id,UUID,PK,NO,Sale line ID
+sales_order_items,One sold SKU line,Extension,sales_order_id,UUID,FK sales_orders.id,NO,Sale header
+sales_order_items,One sold SKU line,Extension,item_id,UUID,FK catalogue_items.id,NO,Product
+sales_order_items,One sold SKU line,Extension,request_id,UUID,FK customer_requests.id,YES,Original demand; null for replacement
+sales_order_items,One sold SKU line,Extension,quantity,"NUMERIC(18,6)",,NO,Units fulfilled
+sales_order_items,One sold SKU line,Extension,unit_price_kes,"NUMERIC(18,4)",,NO,Actual net price per unit; zero for free replacement
+sales_batch_allocations,One sale line allocation to one lot,Extension,id,UUID,PK,NO,Allocation ID
+sales_batch_allocations,One sale line allocation to one lot,Extension,sales_order_item_id,UUID,FK sales_order_items.id,NO,Sale line
+sales_batch_allocations,One sale line allocation to one lot,Extension,batch_id,UUID,FK product_batches.id,NO,Source lot
+sales_batch_allocations,One sale line allocation to one lot,Extension,quantity,"NUMERIC(18,6)",,NO,Allocated quantity
+sales_batch_allocations,One sale line allocation to one lot,Extension,unit_cost_kes,"NUMERIC(18,4)",,NO,"Cost at issue, copied from lot"
+customer_returns,One return against one sale allocation,Extension,id,UUID,PK,NO,Return ID
+customer_returns,One return against one sale allocation,Extension,sales_batch_allocation_id,UUID,FK sales_batch_allocations.id,NO,Original sold lot
+customer_returns,One return against one sale allocation,Extension,returned_at,TIMESTAMPTZ,,NO,Return date and time
+customer_returns,One return against one sale allocation,Extension,quantity_returned,"NUMERIC(18,6)",,NO,Units returned
+customer_returns,One return against one sale allocation,Extension,confirmed_defect,BOOLEAN,,NO,Confirmed defect flag
+customer_returns,One return against one sale allocation,Extension,reason,TEXT,,NO,Return reason
+customer_returns,One return against one sale allocation,Extension,resolution,TEXT,,NO,"REFUND, REPLACEMENT or PENDING"
+customer_returns,One return against one sale allocation,Extension,refund_amount_kes,"NUMERIC(18,4)",,NO,Cash refunded
+customer_returns,One return against one sale allocation,Extension,transport_cost_kes,"NUMERIC(18,4)",,NO,Business-paid return transport
+customer_returns,One return against one sale allocation,Extension,handling_cost_kes,"NUMERIC(18,4)",,NO,Incremental handling cost
+customer_returns,One return against one sale allocation,Extension,replacement_sales_item_id,UUID,FK sales_order_items.id; UQ,YES,Free replacement line
+customer_returns,One return against one sale allocation,Extension,restockable,BOOLEAN,,NO,Whether returned units may be sold again
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,id,UUID,PK,NO,Supplier return ID
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,delivery_item_id,UUID,FK purchase_order_delivery_items.id,NO,Original receipt line
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,batch_id,UUID,FK product_batches.id,YES,Accepted lot if applicable (extension)
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,customer_return_id,UUID,FK customer_returns.id,YES,Related customer return (extension)
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,quantity_returned,"NUMERIC(18,6)",,NO,Units returned
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,reason,TEXT,,NO,Return reason
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,returned_at,TIMESTAMPTZ,,NO,Return timestamp
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,transport_cost_kes,"NUMERIC(18,4)",,NO,Return transport (extension)
+purchase_order_returns,One supplier return line,Adapted: purchase_order_delivery.py,recovery_amount_kes,"NUMERIC(18,4)",,NO,Actual supplier credit or refund at cutoff (extension)
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,id,UUID,PK,NO,Movement ID
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,company_id,UUID,FK companies.id,NO,Owning company
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,SKU
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,warehouse_id,UUID,FK warehouses.id,NO,Site
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,batch_id,UUID,FK product_batches.id,NO,Internal lot (extension)
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,movement_type,TEXT,,NO,Simulation movement code
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,quantity_base,"NUMERIC(18,6)",,NO,Signed change in sellable units
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,source_transaction_type,TEXT,,NO,Source entity type
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,source_line_id,UUID,,NO,Polymorphic source ID; validated by type
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,posting_key,TEXT,"UQ company_id,posting_key",NO,Idempotency reference
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,effective_date,DATE,,NO,Business date
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,posted_at,TIMESTAMPTZ,,NO,Event timestamp
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,id,UUID,PK,NO,Balance ID
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,company_id,UUID,FK companies.id,NO,Owning company
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,SKU
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,warehouse_id,UUID,FK warehouses.id,NO,Site
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,batch_id,UUID,FK product_batches.id,NO,Internal lot (extension)
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,quantity_on_hand,"NUMERIC(18,6)",,NO,Derived sellable balance
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,updated_at,TIMESTAMPTZ,,NO,Snapshot cutoff
