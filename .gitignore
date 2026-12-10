@@ -24,3 +24,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# Generated datasets
+data/raw/*.csv
+data/processed/*.csv
+
