@@ -425,6 +425,85 @@ supplier_rng = random.Random(RANDOM_SEED)
 
 local_supplier_count = int(NUM_SUPPLIERS * 0.80)
 
+# Generate realistic fictional supplier names
+
+local_prefixes = [
+    "Kifaru",
+    "Apex",
+    "Eastgate",
+    "Riftline",
+    "Summit",
+    "Coastline",
+    "Prime",
+    "Jitegemea",
+    "Vertex",
+    "Equator",
+    "Metro",
+    "Pioneer",
+    "Highland",
+    "Savanna",
+    "Acacia"
+]
+
+local_suffixes = [
+    "Automotive Supplies",
+    "Motor Components",
+    "Engineering Supplies",
+    "Industrial Parts",
+    "Mechanical Supplies",
+    "Auto Parts Distribution",
+    "Spare Parts Traders",
+    "Technical Components",
+    "Motor Spares",
+    "Equipment Supplies"
+]
+
+international_prefixes = [
+    "Longwei",
+    "Hailong",
+    "Jinrui",
+    "Tianhua",
+    "Dongyuan",
+    "Hengxin",
+    "Yongtai",
+    "Huasheng",
+    "Xingda",
+    "Jinhai"
+]
+
+international_suffixes = [
+    "Machinery Components",
+    "Industrial Parts",
+    "Engineering Components",
+    "Equipment Manufacturing",
+    "Mechanical Products",
+    "Precision Components"
+]
+
+
+def generate_supplier_name(index, is_local):
+
+    if is_local:
+
+        prefixes = local_prefixes
+        suffixes = local_suffixes
+
+    else:
+
+        prefixes = international_prefixes
+        suffixes = international_suffixes
+
+    prefix = prefixes[index % len(prefixes)]
+
+    suffix = suffixes[
+        (index // len(prefixes)) % len(suffixes)
+    ]
+
+    name = f"{prefix} {suffix}"
+
+    return name
+
+
 supplier_records = []
 
 for i in range(1, NUM_SUPPLIERS + 1):
@@ -440,7 +519,10 @@ for i in range(1, NUM_SUPPLIERS + 1):
             k=1
         )[0]
 
-        name = f"Local Auto Components {i:03d}"
+        name = generate_supplier_name(
+            i - 1,
+            is_local=True
+        )
 
     else:
         country = "CN"
@@ -451,7 +533,10 @@ for i in range(1, NUM_SUPPLIERS + 1):
             k=1
         )[0]
 
-        name = f"International Machinery Parts {i:03d}"
+        name = generate_supplier_name(
+            i - local_supplier_count - 1,
+            is_local=False
+        )
 
     supplier_records.append({
         "id": generate_id(f"supplier-{i}"),
