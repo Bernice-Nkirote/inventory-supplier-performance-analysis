@@ -651,3 +651,500 @@ print(
 )
 
 print("\nAll opening transaction checks passed.")
+
+# ==================================================
+# SECTION 7.4: CUSTOMER SALES AND FIFO ALLOCATION
+# ==================================================
+
+from collections import defaultdict, deque
+from config import END_DATE
+
+
+# 1. Load customer demand events
+
+demand_events = pd.read_csv(
+    RAW_DATA_DIR / "simulation_parameters"
+    / "customer_demand_events.csv"
+)
+
+demand_events = demand_events.sort_values(
+    ["requested_at", "id"]
+)
+
+
+# 2. Prepare available stock batches
+
+batch_cost_lookup = {
+    row["id"]: row["landed_unit_cost_kes"]
+    for row in product_batches
+}
+
+inventory = defaultdict(deque)
+
+opening_movements = movements_df.sort_values(
+    ["posted_at", "id"]
+)
+
+for row in opening_movements.to_dict("records"):
+
+    key = (
+        row["item_id"],
+        row["warehouse_id"]
+    )
+
+    inventory[key].append({
+        "batch_id": row["batch_id"],
+        "quantity": int(row["quantity_base"]),
+        "unit_cost_kes": batch_cost_lookup[
+            row["batch_id"]
+        ]
+    })
+
+
+# 3. Prepare sales record collections
+
+customer_requests = []
+sales_orders = []
+sales_order_items = []
+sales_batch_allocations = []
+
+pending_requests = []
+
+
+# 4. Process each customer request
+
+for request in demand_events.to_dict("records"):
+
+    request_id = request["id"]
+
+    key = (
+        request["item_id"],
+        request["warehouse_id"]
+    )
+
+    requested_quantity = int(
+        request["quantity_requested"]
+    )
+
+    available_batches = inventory[key]
+
+    available_quantity = sum(
+        batch["quantity"]
+        for batch in available_batches
+    )
+
+    fulfilled_quantity = min(
+        requested_quantity,
+        available_quantity
+    )
+
+    remaining_quantity = (
+        requested_quantity - fulfilled_quantity
+    )
+
+    selling_price = money(
+        request["quoted_unit_price_kes"]
+    )
+
+
+    # A. Generate a sale if stock is available
+
+    if fulfilled_quantity > 0:
+
+        sale_id = generate_id(
+            f"sale-{request_id}"
+        )
+
+        sale_item_id = generate_id(
+            f"sale-item-{request_id}"
+        )
+
+        sales_orders.append({
+            "id": sale_id,
+            "customer_id": request["customer_id"],
+            "warehouse_id": request["warehouse_id"],
+            "sold_at": request["requested_at"],
+            "sale_type": "SALE"
+        })
+
+        sales_order_items.append({
+            "id": sale_item_id,
+            "sales_order_id": sale_id,
+            "item_id": request["item_id"],
+            "request_id": request_id,
+            "quantity": fulfilled_quantity,
+            "unit_price_kes": selling_price
+        })
+
+
+        # B. Allocate stock using FIFO
+
+        quantity_to_allocate = fulfilled_quantity
+
+        while quantity_to_allocate > 0:
+
+            oldest_batch = available_batches[0]
+
+            allocated_quantity = min(
+                quantity_to_allocate,
+                oldest_batch["quantity"]
+            )
+
+            batch_id = oldest_batch["batch_id"]
+
+            allocation_id = generate_id(
+                f"allocation-{sale_item_id}-{batch_id}"
+            )
+
+            sales_batch_allocations.append({
+                "id": allocation_id,
+                "sales_order_item_id": sale_item_id,
+                "batch_id": batch_id,
+                "quantity": allocated_quantity,
+                "unit_cost_kes": oldest_batch[
+                    "unit_cost_kes"
+                ]
+            })
+
+
+            # C. Record stock leaving the warehouse
+
+            stock_movements.append({
+                "id": generate_id(
+                    f"movement-{allocation_id}"
+                ),
+                "company_id": company_id,
+                "item_id": request["item_id"],
+                "warehouse_id": request["warehouse_id"],
+                "batch_id": batch_id,
+                "movement_type": "SALE",
+                "quantity_base": -allocated_quantity,
+                "source_transaction_type": (
+                    "SALES_ORDER_ITEM"
+                ),
+                "source_line_id": sale_item_id,
+                "posting_key": (
+                    f"SALE-{allocation_id}"
+                ),
+                "effective_date": (
+                    request["requested_at"][:10]
+                ),
+                "posted_at": request["requested_at"]
+            })
+
+
+            # D. Reduce available inventory
+
+            oldest_batch["quantity"] -= (
+                allocated_quantity
+            )
+
+            quantity_to_allocate -= (
+                allocated_quantity
+            )
+
+            if oldest_batch["quantity"] == 0:
+
+                available_batches.popleft()
+
+
+    # E. Establish request status
+
+    if remaining_quantity == 0:
+
+        status = "FULFILLED"
+        unfulfilled_reason = None
+
+    elif fulfilled_quantity > 0:
+
+        status = "PARTIAL"
+        unfulfilled_reason = "STOCKOUT"
+
+    else:
+
+        status = "PENDING"
+        unfulfilled_reason = "STOCKOUT"
+
+
+    # F. Record the customer request
+
+    customer_requests.append({
+        "id": request_id,
+        "customer_id": request["customer_id"],
+        "item_id": request["item_id"],
+        "warehouse_id": request["warehouse_id"],
+        "requested_at": request["requested_at"],
+        "quantity_requested": requested_quantity,
+        "available_quantity": available_quantity,
+        "quoted_unit_price_kes": selling_price,
+        "quantity_lost": 0,
+        "status": status,
+        "unfulfilled_reason": unfulfilled_reason
+    })
+
+
+    # G. Keep outstanding demand for later processing
+
+    if remaining_quantity > 0:
+
+        pending_requests.append({
+            "request_id": request_id,
+            "customer_id": request["customer_id"],
+            "item_id": request["item_id"],
+            "warehouse_id": request["warehouse_id"],
+            "requested_at": request["requested_at"],
+            "outstanding_quantity": remaining_quantity
+        })
+
+
+# 5. Convert sales records into tables
+
+requests_df = pd.DataFrame(customer_requests)
+
+sales_df = pd.DataFrame(sales_orders)
+
+sales_items_df = pd.DataFrame(sales_order_items)
+
+allocations_df = pd.DataFrame(
+    sales_batch_allocations
+)
+
+pending_df = pd.DataFrame(
+    pending_requests,
+    columns=[
+        "request_id",
+        "customer_id",
+        "item_id",
+        "warehouse_id",
+        "requested_at",
+        "outstanding_quantity"
+    ]
+)
+
+updated_movements_df = pd.DataFrame(
+    stock_movements
+)
+
+
+# 6. Recalculate stock balances
+
+updated_balances_df = updated_movements_df.groupby(
+    [
+        "company_id",
+        "item_id",
+        "warehouse_id",
+        "batch_id"
+    ],
+    as_index=False
+)["quantity_base"].sum()
+
+updated_balances_df = updated_balances_df.rename(
+    columns={
+        "quantity_base": "quantity_on_hand"
+    }
+)
+
+updated_balances_df["id"] = updated_balances_df.apply(
+    lambda row: generate_id(
+        f"balance-{row['batch_id']}-{row['warehouse_id']}"
+    ),
+    axis=1
+)
+
+updated_balances_df["updated_at"] = (
+    f"{END_DATE}T23:59:59+03:00"
+)
+
+updated_balances_df = updated_balances_df[
+    balances_df.columns
+]
+
+
+# 7. Validate sales and inventory
+
+assert len(requests_df) == len(demand_events)
+
+assert requests_df["id"].is_unique
+assert sales_df["id"].is_unique
+assert sales_items_df["id"].is_unique
+assert allocations_df["id"].is_unique
+
+assert updated_movements_df[
+    "posting_key"
+].is_unique
+
+assert sales_items_df["request_id"].isin(
+    requests_df["id"]
+).all()
+
+assert sales_items_df["sales_order_id"].isin(
+    sales_df["id"]
+).all()
+
+assert allocations_df["sales_order_item_id"].isin(
+    sales_items_df["id"]
+).all()
+
+assert allocations_df["batch_id"].isin(
+    batches_df["id"]
+).all()
+
+assert updated_balances_df[
+    "quantity_on_hand"
+].ge(0).all()
+
+
+# Check that every sold unit has a batch allocation
+
+allocation_totals = allocations_df.groupby(
+    "sales_order_item_id"
+)["quantity"].sum()
+
+assert all(
+    row["quantity"] == allocation_totals[row["id"]]
+    for row in sales_items_df.to_dict("records")
+)
+
+
+# Check inventory reconciliation
+
+total_requested = requests_df[
+    "quantity_requested"
+].sum()
+
+total_sold = sales_items_df["quantity"].sum()
+
+total_allocated = allocations_df[
+    "quantity"
+].sum()
+
+total_pending = pending_df[
+    "outstanding_quantity"
+].sum()
+
+remaining_stock = updated_balances_df[
+    "quantity_on_hand"
+].sum()
+
+assert total_sold == total_allocated
+
+assert total_requested == (
+    total_sold + total_pending
+)
+
+assert planned_units == (
+    total_sold + remaining_stock
+)
+
+
+# Check remaining inventory against FIFO balances
+
+fifo_remaining = {
+    (item_id, warehouse_id, batch["batch_id"]):
+    batch["quantity"]
+    for (item_id, warehouse_id), queue in inventory.items()
+    for batch in queue
+}
+
+assert all(
+    row["quantity_on_hand"] == fifo_remaining.get(
+        (
+            row["item_id"],
+            row["warehouse_id"],
+            row["batch_id"]
+        ),
+        0
+    )
+    for row in updated_balances_df.to_dict("records")
+)
+
+
+# 8. Calculate sales revenue and cost
+
+sales_revenue = sum(
+    money(
+        row["unit_price_kes"]
+        * int(row["quantity"]),
+        "0.01"
+    )
+    for row in sales_items_df.to_dict("records")
+)
+
+cost_of_goods_sold = sum(
+    money(
+        row["unit_cost_kes"]
+        * int(row["quantity"]),
+        "0.01"
+    )
+    for row in allocations_df.to_dict("records")
+)
+
+gross_profit = sales_revenue - cost_of_goods_sold
+
+
+# 9. Export sales and updated inventory
+
+sales_tables = {
+    "customer_requests": requests_df,
+    "sales_orders": sales_df,
+    "sales_order_items": sales_items_df,
+    "sales_batch_allocations": allocations_df,
+    "stock_movements": updated_movements_df,
+    "stock_balances": updated_balances_df
+}
+
+print("\nSales transaction tables:")
+
+for table_name, dataframe in sales_tables.items():
+
+    dataframe.to_csv(
+        RAW_DATA_DIR / f"{table_name}.csv",
+        index=False
+    )
+
+    print(
+        f"{table_name}: "
+        f"{len(dataframe):,} records"
+    )
+
+pending_df.to_csv(
+    parameters_dir / "pending_requests.csv",
+    index=False
+)
+
+
+# 10. Display sales simulation results
+
+print("\nSales simulation summary:")
+
+print(f"Requested units: {total_requested:,}")
+
+print(f"Units sold: {total_sold:,}")
+
+print(f"Outstanding units: {total_pending:,}")
+
+print(f"Opening stock: {planned_units:,}")
+
+print(f"Remaining stock: {remaining_stock:,}")
+
+print(
+    f"Sales revenue: "
+    f"KES {sales_revenue:,.2f}"
+)
+
+print(
+    f"Cost of goods sold: "
+    f"KES {cost_of_goods_sold:,.2f}"
+)
+
+print(
+    f"Gross profit: "
+    f"KES {gross_profit:,.2f}"
+)
+
+print("\nCustomer request status:")
+
+print(requests_df["status"].value_counts())
+
+print("\nAll sales and inventory checks passed.")
+
