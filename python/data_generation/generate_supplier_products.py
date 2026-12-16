@@ -87,6 +87,69 @@ REFERENCE_USD_RATE = 130.0
 supplier_product_records = []
 preferred_suppliers = {}
 
+sourcing_classification_records = []
+
+# Products suitable for international bulk sourcing
+
+bulk_import_families = (
+    "Hex bolt",
+    "Washer",
+    "Ball bearing",
+    "Headlight bulb",
+    "Ignition switch",
+    "Side mirror",
+    "Spark plug",
+    "Motorcycle chain"
+)
+
+
+def determine_sourcing_classification(
+    product_name,
+    category
+):
+
+    # Specialist heavy equipment parts
+
+    if category == "Heavy Equipment Parts":
+
+        return rng.choices(
+            [
+                "IMPORT_ONLY",
+                "DUAL_SOURCE",
+                "LOCAL_ONLY"
+            ],
+            weights=[35, 55, 10],
+            k=1
+        )[0]
+
+    # Products suitable for bulk purchasing
+
+    if product_name.startswith(
+        bulk_import_families
+    ):
+
+        return rng.choices(
+            ["DUAL_SOURCE", "LOCAL_ONLY"],
+            weights=[65, 35],
+            k=1
+        )[0]
+
+    # Fluids are generally sourced locally
+    # in our fictional business.
+
+    if category == "Lubricants and Fluids":
+
+        return "LOCAL_ONLY"
+
+    # Other automotive components
+
+    return rng.choices(
+        ["DUAL_SOURCE", "LOCAL_ONLY"],
+        weights=[25, 75],
+        k=1
+    )[0]
+
+
 for product in products.to_dict("records"):
 
     category = category_lookup[
@@ -110,39 +173,90 @@ for product in products.to_dict("records"):
         rng.uniform(low, high), 2
     )
 
-    # Select suitable suppliers
-    if category == "Heavy Equipment Parts":
+          # Determine the available sourcing options
 
-        selected_suppliers = rng.sample(
-            international_suppliers,
-            min(2, len(international_suppliers))
+    sourcing_classification = (
+        determine_sourcing_classification(
+            product["name"],
+            category
         )
+    )
 
-        selected_suppliers += rng.sample(
-            local_suppliers,
-            rng.randint(1, 2)
-        )
+    selected_suppliers = []
 
-    else:
+    if sourcing_classification in (
+        "LOCAL_ONLY",
+        "DUAL_SOURCE"
+    ):
 
-        selected_suppliers = rng.sample(
-            local_suppliers,
+        local_count = min(
+            len(local_suppliers),
             rng.randint(2, 4)
         )
+
+        selected_suppliers.extend(
+            rng.sample(
+                local_suppliers,
+                local_count
+            )
+        )
+
+    if sourcing_classification in (
+        "IMPORT_ONLY",
+        "DUAL_SOURCE"
+    ):
+
+        international_count = min(
+            len(international_suppliers),
+            rng.randint(1, 3)
+        )
+
+        selected_suppliers.extend(
+            rng.sample(
+                international_suppliers,
+                international_count
+            )
+        )
+
+    assert selected_suppliers
+
+    sourcing_classification_records.append({
+
+        "item_id": product_id,
+
+        "sourcing_classification": (
+            sourcing_classification
+        ),
+
+        "local_supplier_count": sum(
+            supplier["country_code"] == "KE"
+            for supplier in selected_suppliers
+        ),
+
+        "international_supplier_count": sum(
+            supplier["country_code"] == "CN"
+            for supplier in selected_suppliers
+        )
+    })
+
 
     for supplier in selected_suppliers:
 
         is_local = supplier["country_code"] == "KE"
 
+       
         # Supplier-specific price variation
-        price_kes = round(
-            reference_price * rng.uniform(0.85, 1.15),
-            2
-        )
 
         if is_local:
 
-            purchase_price = price_kes
+            # Local suppliers may include distributor
+            # margins in their selling prices.
+
+            purchase_price = round(
+                reference_price
+                * rng.uniform(0.85, 1.15),
+                2
+            )
 
             lead_time = rng.choices(
                 [0, 1, 2],
@@ -150,25 +264,69 @@ for product in products.to_dict("records"):
                 k=1
             )[0]
 
+            # Local suppliers offer smaller MOQs.
+
+            if product["name"].startswith(
+                ("Hex bolt", "Washer")
+            ):
+
+                moq = rng.choice(
+                    [1, 5, 10, 20]
+                )
+
+            elif category == "Heavy Equipment Parts":
+
+                moq = rng.choice(
+                    [1, 1, 2]
+                )
+
+            else:
+
+                moq = rng.choice(
+                    [1, 2, 5]
+                )
+
         else:
 
+            # International suppliers may offer
+            # lower factory-level product prices.
+            # Freight and import costs are excluded.
+
+            price_kes = (
+                reference_price
+                * rng.uniform(0.45, 0.80)
+            )
+
             purchase_price = round(
-                price_kes / REFERENCE_USD_RATE, 4
+                price_kes / REFERENCE_USD_RATE,
+                4
             )
 
             lead_time = rng.randint(30, 45)
 
-        # Product-specific minimum order quantities
-        if product["name"].startswith(
-            ("Hex bolt", "Washer")
-        ):
-            moq = rng.choice([10, 20, 50, 100])
+            # International suppliers generally
+            # require larger purchase quantities.
 
-        elif category == "Heavy Equipment Parts":
-            moq = rng.choice([1, 2, 5])
+            if product["name"].startswith(
+                ("Hex bolt", "Washer")
+            ):
 
-        else:
-            moq = rng.choice([1, 2, 5, 10])
+                moq = rng.choice(
+                    [100, 200, 500, 1000]
+                )
+
+            elif category == "Heavy Equipment Parts":
+
+                moq = rng.choice(
+                    [1, 2, 5]
+                )
+
+            else:
+
+                moq = rng.choice(
+                    [10, 20, 50, 100]
+                )
+
 
         supplier_product_records.append({
             "supplier_id": supplier["id"],
@@ -190,9 +348,36 @@ for product in products.to_dict("records"):
     # Assign an initial preferred supplier.
     # This represents an existing sourcing preference,
     # not necessarily the best-performing supplier.
-    preferred_suppliers[product_id] = rng.choice(
-        selected_suppliers
-    )["id"]
+    # Initial sourcing preference
+    # Favour local suppliers when available.
+
+    local_options = [
+        supplier
+        for supplier in selected_suppliers
+        if supplier["country_code"] == "KE"
+    ]
+
+    international_options = [
+        supplier
+        for supplier in selected_suppliers
+        if supplier["country_code"] == "CN"
+    ]
+
+    if local_options:
+
+        preferred_supplier = rng.choice(
+            local_options
+        )
+
+    else:
+
+        preferred_supplier = rng.choice(
+            international_options
+        )
+
+    preferred_suppliers[product_id] = (
+        preferred_supplier["id"]
+    )
 
 
 # 6. Create supplier-products table
@@ -260,6 +445,66 @@ assert all(
     (item_id, supplier_id) in valid_pairs
     for item_id, supplier_id
     in preferred_suppliers.items()
+)
+
+# Validate product sourcing classifications
+
+sourcing_profiles = pd.DataFrame(
+    sourcing_classification_records
+)
+
+assert len(sourcing_profiles) == len(products)
+
+assert sourcing_profiles["item_id"].is_unique
+
+assert sourcing_profiles.loc[
+    sourcing_profiles["sourcing_classification"]
+    == "IMPORT_ONLY",
+    "local_supplier_count"
+].eq(0).all()
+
+assert sourcing_profiles.loc[
+    sourcing_profiles["sourcing_classification"]
+    == "LOCAL_ONLY",
+    "international_supplier_count"
+].eq(0).all()
+
+dual_source = sourcing_profiles[
+    sourcing_profiles["sourcing_classification"]
+    == "DUAL_SOURCE"
+]
+
+assert dual_source[
+    "local_supplier_count"
+].gt(0).all()
+
+assert dual_source[
+    "international_supplier_count"
+].gt(0).all()
+
+# Export sourcing parameters
+
+parameters_dir = (
+    RAW_DATA_DIR / "simulation_parameters"
+)
+
+parameters_dir.mkdir(
+    parents=True,
+    exist_ok=True
+)
+
+sourcing_profiles.to_csv(
+    parameters_dir
+    / "product_sourcing_profiles.csv",
+    index=False
+)
+
+print("\nProduct sourcing distribution:")
+
+print(
+    sourcing_profiles[
+        "sourcing_classification"
+    ].value_counts()
 )
 
 
