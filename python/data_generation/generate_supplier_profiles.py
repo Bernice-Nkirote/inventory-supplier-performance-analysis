@@ -53,6 +53,73 @@ performance_ranges = {
 
 # 3. Generate individual supplier profiles
 
+# Establish a controlled supplier performance distribution
+
+local_ids = suppliers.loc[
+    suppliers["country_code"] == "KE",
+    "id"
+].tolist()
+
+international_ids = suppliers.loc[
+    suppliers["country_code"] == "CN",
+    "id"
+].tolist()
+
+# Randomly assign suppliers to performance categories
+
+rng.shuffle(local_ids)
+rng.shuffle(international_ids)
+
+supplier_tiers = {}
+
+# Local supplier distribution:
+# Approximately 33% high, 50% average and 17% low
+
+local_high = round(len(local_ids) / 3)
+local_low = round(len(local_ids) / 6)
+
+for index, supplier_id in enumerate(local_ids):
+
+    if index < local_high:
+
+        tier = "HIGH"
+
+    elif index < local_high + local_low:
+
+        tier = "LOW"
+
+    else:
+
+        tier = "AVERAGE"
+
+    supplier_tiers[supplier_id] = tier
+
+
+# International supplier distribution:
+# Approximately 67% high and 33% average
+
+international_high = round(
+    len(international_ids) * 2 / 3
+)
+
+for index, supplier_id in enumerate(
+    international_ids
+):
+
+    if index < international_high:
+
+        tier = "HIGH"
+
+    else:
+
+        tier = "AVERAGE"
+
+    supplier_tiers[supplier_id] = tier
+
+
+assert len(supplier_tiers) == len(suppliers)
+
+
 profile_records = []
 
 for supplier in suppliers.to_dict("records"):
@@ -61,28 +128,11 @@ for supplier in suppliers.to_dict("records"):
         supplier["country_code"] == "KE"
     )
 
-    # Assign a performance category.
-    # Country alone does not determine reliability.
+    # Retrieve the assigned performance category
 
-    if is_local:
-
-        performance_tier = rng.choices(
-            ["HIGH", "AVERAGE", "LOW"],
-            weights=[35, 45, 20],
-            k=1
-        )[0]
-
-    else:
-
-        # Reflect our business scenario:
-        # international suppliers are generally
-        # reliable at preparing and dispatching goods.
-
-        performance_tier = rng.choices(
-            ["HIGH", "AVERAGE", "LOW"],
-            weights=[70, 25, 5],
-            k=1
-        )[0]
+    performance_tier = supplier_tiers[
+        supplier["id"]
+    ]
 
     ranges = performance_ranges[
         performance_tier
