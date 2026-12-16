@@ -57,6 +57,26 @@ price_ranges = {
     "Adhesives and Sealants": (100, 2500)
 }
 
+# Product-specific purchase price ranges in KES
+# Assumed prices for simulation purposes
+
+product_price_ranges = {
+    "Hex bolt": (5, 80),
+    "Washer": (2, 25),
+    "Ball bearing": (150, 2500),
+    "Headlight bulb": (80, 600),
+    "Ignition switch": (150, 800),
+    "Side mirror": (150, 1000),
+    "Spark plug": (150, 800),
+    "Fuel filter": (500, 8000),
+    "Hydraulic oil filter": (1500, 15000),
+    "Pressure sensor": (2000, 15000),
+    "Temperature sensor": (1000, 8000),
+    "Bucket pin": (3000, 20000),
+    "Tooth adapter": (1500, 10000),
+    "Fan belt": (200, 2000)
+}
+
 # Illustrative conversion for master data quotations.
 # Historical transaction rates will be modelled later.
 REFERENCE_USD_RATE = 130.0
@@ -75,7 +95,15 @@ for product in products.to_dict("records"):
 
     product_id = product["id"]
 
+    # Use the category price range as a default
     low, high = price_ranges[category]
+
+    # Use a more specific range where available
+    for product_type, specific_range in product_price_ranges.items():
+
+        if product["name"].startswith(product_type):
+            low, high = specific_range
+            break
 
     # Establish a common reference price per SKU
     reference_price = round(
@@ -182,6 +210,18 @@ products["preferred_supplier_id"] = (
 
 
 # 8. Validate the relationships
+
+duplicates = supplier_products[
+    supplier_products.duplicated(
+        subset=["supplier_id", "item_id"],
+        keep=False
+    )
+]
+
+print("\nDuplicate supplier-product relationships:")
+print(duplicates.to_string(index=False))
+
+print(f"\nDuplicate records: {len(duplicates)}")
 
 assert not supplier_products.duplicated(
     subset=["supplier_id", "item_id"]
