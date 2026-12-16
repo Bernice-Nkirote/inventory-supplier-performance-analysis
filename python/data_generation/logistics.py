@@ -45,17 +45,14 @@ CUSTOMS_PROFILE = {
 def calculate_planned_stages(
     country_code,
     standard_lead_time,
-    purchase_reason
+    purchase_reason,
+    shipping_method=None
 ):
-
-    # Orders are placed at the end of the day.
-    # The minimum planned lead time is one day.
-
-    lead_time = max(
-        1, int(standard_lead_time)
-    )
+    lead_time = max(1, int(standard_lead_time))
 
     if country_code == "KE":
+        if shipping_method not in (None, "LOCAL"):
+            raise ValueError("Invalid local shipping method")
 
         return {
             "shipping_method": "LOCAL",
@@ -66,71 +63,36 @@ def calculate_planned_stages(
         }
 
     if country_code != "CN":
+        raise ValueError(f"Unsupported country: {country_code}")
 
-        raise ValueError(
-            f"Unsupported country: {country_code}"
+    if lead_time < 10:
+        raise ValueError("Invalid international reference lead time")
+
+    if shipping_method is None:
+        weights = (
+            [65, 30, 5]
+            if purchase_reason == "BUY_TO_ORDER"
+            else [25, 35, 40]
         )
-
-    assert lead_time >= 4
-
-    # Urgent orders are more likely to use
-    # express courier or air freight.
-
-    if purchase_reason == "BUY_TO_ORDER":
-
         shipping_method = rng.choices(
-            [
-                "EXPRESS_COURIER",
-                "AIR_FREIGHT",
-                "SEA_FREIGHT"
-            ],
-            weights=[65, 30, 5],
+            ["EXPRESS_COURIER", "AIR_FREIGHT", "SEA_FREIGHT"],
+            weights=weights,
             k=1
         )[0]
 
-    else:
-
-        shipping_method = rng.choices(
-            [
-                "EXPRESS_COURIER",
-                "AIR_FREIGHT",
-                "SEA_FREIGHT"
-            ],
-            weights=[25, 35, 40],
-            k=1
-        )[0]
-
-    # Allocate the existing standard lead time
-    # across the logistics stages.
-
-    if shipping_method == "EXPRESS_COURIER":
-
-        freight_share = 0.20
-
-    elif shipping_method == "AIR_FREIGHT":
-
-        freight_share = 0.30
-
-    else:
-
-        freight_share = 0.65
-
-    freight_days = max(
-        1, round(lead_time * freight_share)
-    )
-
-    customs_days = max(
-        1, round(lead_time * 0.15)
-    )
-
+    sea_freight_days = round(lead_time * 0.65)
+    customs_days = max(1, round(lead_time * 0.15))
     domestic_days = 1
-
     preparation_days = (
-        lead_time
-        - freight_days
-        - customs_days
-        - domestic_days
+        lead_time - sea_freight_days - customs_days - domestic_days
     )
+
+    freight_days_by_method = {
+        "EXPRESS_COURIER": max(2, round(sea_freight_days * 0.20)),
+        "AIR_FREIGHT": max(4, round(sea_freight_days * 0.40)),
+        "SEA_FREIGHT": sea_freight_days
+    }
+    freight_days = freight_days_by_method[shipping_method]
 
     assert preparation_days >= 0
 
@@ -142,6 +104,7 @@ def calculate_planned_stages(
         "domestic_transport_days": domestic_days
     }
 
+
 # 2. Generate actual logistics milestones
 
 def simulate_logistics(
@@ -151,13 +114,15 @@ def simulate_logistics(
     order_date,
     standard_lead_time,
     purchase_reason,
-    supplier_profile
+    supplier_profile,
+    shipping_method=None
 ):
 
     planned = calculate_planned_stages(
         country_code,
         standard_lead_time,
-        purchase_reason
+        purchase_reason,
+        shipping_method=shipping_method
     )
 
     shipping_method = planned["shipping_method"]
@@ -500,7 +465,11 @@ if __name__ == "__main__":
         international_results.append(result)
 
     assert all(
-        row["planned_lead_time_days"] == 35
+        row["planned_lead_time_days"] == {
+            "EXPRESS_COURIER": 17,
+            "AIR_FREIGHT": 21,
+            "SEA_FREIGHT": 35
+        }[row["shipping_method"]]
         for row in international_results
     )
 
