@@ -1,0 +1,17 @@
+metric,value
+requested_units,1055794
+fulfilled_units,1011996
+lost_units,43685
+pending_units,113
+closing_units,6115
+gross_revenue_kes,1998281192.2500
+refunds_kes,12174004.2300
+net_revenue_kes,1986107188.0200
+net_cogs_kes,1395098803.2631
+gross_profit_kes,591008384.7569
+closing_inventory_kes,8713331.0429
+shipments_LOCAL,53901
+shipments_EXPRESS_COURIER,335
+shipments_AIR_FREIGHT,90
+shipments_SEA_FREIGHT,32
+customs_delayed_shipments,157
