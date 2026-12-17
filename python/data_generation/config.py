@@ -10,23 +10,25 @@ RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 PROCESSED_DATA_DIR = PROJECT_ROOT / "data" / "processed"
 
 # Simulation mode
-PILOT_MODE = True
+
+PILOT_MODE = False
 
 if PILOT_MODE:
+
     NUM_PRODUCTS = 100
     NUM_SUPPLIERS = 15
     NUM_CUSTOMERS = 200
     NUM_WAREHOUSES = 3
 
     START_DATE = date(2023, 1, 1)
-    END_DATE = date(2023, 3 , 31)
+    END_DATE = date(2023, 3, 31)
 
 else:
-    NUM_PRODUCTS = 3000
-    NUM_SUPPLIERS = 150
-    NUM_CUSTOMERS = 5000
-    NUM_WAREHOUSES = 3
 
+    NUM_PRODUCTS = 200
+    NUM_SUPPLIERS = 30
+    NUM_CUSTOMERS = 1000
+    NUM_WAREHOUSES = 3
 
     START_DATE = date(2023, 1, 1)
     END_DATE = date(2025, 12, 31)
