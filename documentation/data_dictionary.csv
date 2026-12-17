@@ -1,0 +1,350 @@
+﻿table,grain,source,column,data_type,key_or_constraint,nullable,description,dataset_type,sample_inferred_type,sample_missing_count
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),id,UUID,PK,NO,Product identifier,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),sku,TEXT,"UQ company_id,sku",NO,Internal SKU,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),name,TEXT,,NO,Product name and specification,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),category_id,UUID,FK inventory_categories.id,NO,Product category,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),base_uom_id,UUID,FK units_of_measure.id,NO,Quantity unit,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),preferred_supplier_id,UUID,FK suppliers.id,YES,Preferred source,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),manufacturer,TEXT,,YES,Brand or fictional manufacturer,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),manufacturer_part_number,TEXT,,YES,Part reference,MASTER_DATA,str,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),batch_tracking_enabled,BOOLEAN,,NO,Whether commercial batch tracking is required,MASTER_DATA,bool,0
+catalogue_items,One SKU,Tendaflow: inventory_master.py (subset),is_active,BOOLEAN,,NO,Active at cutoff,MASTER_DATA,bool,0
+companies,One fictional business,Tendaflow: company.py,id,UUID,PK,NO,Company identifier,MASTER_DATA,str,0
+companies,One fictional business,Tendaflow: company.py,name,TEXT,,NO,Fictional business name,MASTER_DATA,str,0
+companies,One fictional business,Tendaflow: company.py,currency,CHAR(3),,NO,Reporting currency KES,MASTER_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,id,UUID,PK,NO,Request ID,TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,customer_id,UUID,FK customers.id,NO,Customer,TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,item_id,UUID,FK catalogue_items.id,NO,Requested SKU,TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,warehouse_id,UUID,FK warehouses.id,NO,Fulfilment site,TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,requested_at,TIMESTAMPTZ,,NO,Request timestamp,TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,quantity_requested,INTEGER,,NO,Requested units,TRANSACTION_DATA,int64,0
+customer_requests,One observed customer request for one SKU,Extension,quoted_unit_price_kes,"NUMERIC(20,4)",,NO,Quoted selling price,TRANSACTION_DATA,float64,0
+customer_requests,One observed customer request for one SKU,Extension,available_quantity,INTEGER,,NO,Available unreserved units at request,TRANSACTION_DATA,int64,0
+customer_requests,One customer requests record,Simulation extension,quantity_fulfilled,INTEGER,,NO,Gross fulfilled units before customer returns,TRANSACTION_DATA,int64,0
+customer_requests,One observed customer request for one SKU,Extension,quantity_lost,INTEGER,,NO,Confirmed abandoned units at cutoff,TRANSACTION_DATA,int64,0
+customer_requests,One observed customer request for one SKU,Extension,status,TEXT,,NO,"FULFILLED, LOST, PARTIAL_LOST, PENDING or PARTIAL",TRANSACTION_DATA,str,0
+customer_requests,One observed customer request for one SKU,Extension,unfulfilled_reason,TEXT,,YES,"STOCKOUT, CUSTOMER_CANCELLED or other recorded reason",TRANSACTION_DATA,str,9356
+customer_requests,One customer requests record,Simulation extension,closed_at,TIMESTAMPTZ,,YES,Request closure timestamp; null while unresolved,TRANSACTION_DATA,str,0
+customer_requests,One customer requests record,Simulation extension,urgency,TEXT,,NO,Urgency,TRANSACTION_DATA,str,0
+customer_requests,One customer requests record,Simulation extension,maximum_wait_days,INTEGER,,NO,Maximum customer waiting period in days,TRANSACTION_DATA,int64,0
+customer_requests,One customer requests record,Simulation extension,cancellation_date,DATE,,NO,Last date customer is willing to wait under simulation rules,TRANSACTION_DATA,str,0
+customer_requests,One customer requests record,Simulation extension,willing_to_wait,BOOLEAN,,NO,Willing to wait,TRANSACTION_DATA,bool,0
+customer_requests,One customer requests record,Simulation extension,accepts_partial_fulfilment,BOOLEAN,,NO,Accepts partial fulfilment,TRANSACTION_DATA,bool,0
+customers,One fictional customer,Extension,id,UUID,PK,NO,Customer ID,MASTER_DATA,str,0
+customers,One fictional customer,Extension,company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+customers,One fictional customer,Extension,name,TEXT,,NO,Fictional customer name,MASTER_DATA,str,0
+customers,One fictional customer,Extension,customer_type,TEXT,,NO,"MECHANIC, GARAGE, RETAILER or INDIVIDUAL",MASTER_DATA,str,0
+inventory_categories,One product category,Tendaflow: inventory_master.py,id,UUID,PK,NO,Category identifier,MASTER_DATA,str,0
+inventory_categories,One product category,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+inventory_categories,One product category,Tendaflow: inventory_master.py,name,TEXT,,NO,Category name,MASTER_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,id,UUID,PK,NO,Setting identifier,REFERENCE_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,policy_id,UUID,FK item_procurement_policies.id; UQ,NO,Policy version (extension),REFERENCE_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,company_id,UUID,FK companies.id,NO,Owning company,REFERENCE_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,item_id,UUID,FK catalogue_items.id,NO,Product,REFERENCE_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,warehouse_id,UUID,FK warehouses.id,NO,Warehouse,REFERENCE_DATA,str,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,reorder_level,INTEGER,,NO,Trigger inventory position,REFERENCE_DATA,int64,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,desired_reorder_quantity,INTEGER,,NO,Target order quantity,REFERENCE_DATA,int64,0
+inventory_reorder_settings,One ROP policy version,Adapted: inventory_reorder.py,updated_at,TIMESTAMPTZ,,NO,Setting timestamp,REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,id,UUID,PK,NO,Policy version,REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,item_id,UUID,FK catalogue_items.id,NO,Product,REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,warehouse_id,UUID,FK warehouses.id,NO,Warehouse,REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,effective_from,DATE,,NO,Policy start inclusive,REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,effective_to,DATE,,YES,Policy end exclusive,REFERENCE_DATA,float64,600
+item_procurement_policies,One SKU-warehouse policy version,Extension,policy_type,TEXT,,NO,"ROP, DEPLETION or BUY_TO_ORDER",REFERENCE_DATA,str,0
+item_procurement_policies,One SKU-warehouse policy version,Extension,safety_stock,INTEGER,,YES,Buffer for ROP only,REFERENCE_DATA,float64,295
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,id,UUID,PK,NO,Internal lot ID,TRANSACTION_DATA,str,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,Product,TRANSACTION_DATA,str,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,delivery_item_id,UUID,FK purchase_order_delivery_items.id,NO,Source receipt line,TRANSACTION_DATA,str,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,batch_reference,TEXT,UQ,NO,Internal receipt lot reference,TRANSACTION_DATA,str,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,manufacturer_batch_number,TEXT,,YES,External batch if recorded,TRANSACTION_DATA,float64,10000
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,quantity_accepted,INTEGER,,NO,Accepted units in lot,TRANSACTION_DATA,int64,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,landed_unit_cost_kes,"NUMERIC(20,4)",,NO,Acquisition cost per unit including allocated inbound costs,TRANSACTION_DATA,float64,0
+product_batches,One internal receipt lot,Extension; batch_reference inspired by inventory_stock.py,expiry_date,DATE,,YES,Expiry if applicable,TRANSACTION_DATA,float64,10000
+product_returns,One customer return or supplier rejection event,Simulation extension,id,UUID,PK,NO,Id,TRANSACTION_DATA,str,0
+product_returns,One customer return or supplier rejection event,Simulation extension,return_type,TEXT,,NO,CUSTOMER_RETURN or SUPPLIER_REJECTION,TRANSACTION_DATA,str,0
+product_returns,One customer return or supplier rejection event,Simulation extension,return_date,DATE,,NO,Return date,TRANSACTION_DATA,str,0
+product_returns,One customer return or supplier rejection event,Simulation extension,item_id,UUID,FK catalogue_items.id,NO,Item id,TRANSACTION_DATA,str,0
+product_returns,One customer return or supplier rejection event,Simulation extension,warehouse_id,UUID,FK warehouses.id,NO,Warehouse id,TRANSACTION_DATA,str,0
+product_returns,One customer return or supplier rejection event,Simulation extension,supplier_id,UUID,FK suppliers.id,YES,Supplier id,TRANSACTION_DATA,str,3345
+product_returns,One customer return or supplier rejection event,Simulation extension,purchase_order_id,UUID,FK purchase_orders.id,YES,Purchase order id,TRANSACTION_DATA,str,3345
+product_returns,One customer return or supplier rejection event,Simulation extension,delivery_item_id,UUID,FK purchase_order_delivery_items.id,YES,Delivery item id,TRANSACTION_DATA,str,3345
+product_returns,One customer return or supplier rejection event,Simulation extension,batch_id,UUID,FK product_batches.id,YES,"Original batch for customer return; supplier rejection may reference accepted lot from same receipt, or be null",TRANSACTION_DATA,str,97
+product_returns,One customer return or supplier rejection event,Simulation extension,sales_order_item_id,UUID,FK sales_order_items.id,YES,Sales order item id,TRANSACTION_DATA,str,6655
+product_returns,One customer return or supplier rejection event,Simulation extension,quantity,INTEGER,,NO,Quantity,TRANSACTION_DATA,int64,0
+product_returns,One customer return or supplier rejection event,Simulation extension,refund_or_credit_kes,"NUMERIC(20,4)",,NO,"Customer refund or assumed supplier credit, depending on return type",TRANSACTION_DATA,float64,0
+product_returns,One customer return or supplier rejection event,Simulation extension,inventory_effect_units,INTEGER,,NO,Positive for restocked customer units; zero for rejected goods never admitted to inventory,TRANSACTION_DATA,int64,0
+product_returns,One customer return or supplier rejection event,Simulation extension,reason,TEXT,,NO,Reason,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,purchase_order_id,UUID,PK; FK purchase_orders.id,NO,Purchase order id,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,cost_status,TEXT,,NO,Indicates estimated versus final cost record,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,ordered_quantity,INTEGER,,NO,Ordered quantity,TRANSACTION_DATA,int64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,received_quantity,INTEGER,,YES,Received quantity,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,accepted_quantity,INTEGER,,YES,Accepted quantity,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,short_quantity,INTEGER,,YES,Short quantity,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,rejected_quantity,INTEGER,,YES,Rejected quantity,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,estimated_landed_cost_kes,"NUMERIC(20,4)",,NO,Estimated landed cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,quantity,INTEGER,,NO,Quantity,TRANSACTION_DATA,int64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,country_code,CHAR(2),,NO,Country code,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,currency_code,CHAR(3),,NO,Currency code,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,exchange_rate,"NUMERIC(20,8)",,NO,Exchange rate,TRANSACTION_DATA,int64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,shipping_method,TEXT,,NO,Shipping method,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,unit_purchase_price,"NUMERIC(20,4)",,NO,Unit purchase price,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,discount_pct,"NUMERIC(12,4)",,NO,Discount pct,TRANSACTION_DATA,int64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,discount_value_kes,"NUMERIC(20,4)",,NO,Discount value kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,product_value_kes,"NUMERIC(20,4)",,NO,Product value kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,gross_weight_kg,"NUMERIC(20,8)",,NO,Gross weight kg,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,shipment_volume_m3,"NUMERIC(20,8)",,NO,Shipment volume m3,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,chargeable_quantity,"NUMERIC(20,6)",,NO,Chargeable quantity,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,charging_unit,TEXT,,NO,Charging unit,TRANSACTION_DATA,str,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,freight_cost_kes,"NUMERIC(20,4)",,NO,Freight cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,insurance_kes,"NUMERIC(20,4)",,NO,Insurance kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,customs_value_kes,"NUMERIC(20,4)",,NO,Customs value kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,import_duty_kes,"NUMERIC(20,4)",,NO,Import duty kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,other_import_levies_kes,"NUMERIC(20,4)",,NO,Other import levies kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,clearance_fee_kes,"NUMERIC(20,4)",,NO,Clearance fee kes,TRANSACTION_DATA,int64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,handling_fee_kes,"NUMERIC(20,4)",,NO,Handling fee kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,domestic_transport_kes,"NUMERIC(20,4)",,NO,Domestic transport kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,storage_cost_kes,"NUMERIC(20,4)",,NO,"Customs-delay storage expense, excluded from inventory acquisition value",TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,inventory_acquisition_cost_kes,"NUMERIC(20,4)",,NO,Inventory acquisition cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,inventory_unit_cost_kes,"NUMERIC(20,4)",,NO,Inventory unit cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,total_landed_cost_kes,"NUMERIC(20,4)",,NO,Total landed cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,landed_unit_cost_kes,"NUMERIC(20,4)",,NO,Landed unit cost kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,acquisition_markup_pct,"NUMERIC(12,4)",,NO,Acquisition markup pct,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,supplier_credit_kes,"NUMERIC(20,4)",,YES,Supplier credit kes,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,quality_acquisition_loss_kes,"NUMERIC(20,4)",,YES,Acquisition cost attributable to rejected units after assumed recovery,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,net_shipment_expenditure_kes,"NUMERIC(20,4)",,YES,Shipment expenditure after assumed supplier credits,TRANSACTION_DATA,float64,0
+purchase_order_costs,One operational PO cost record (estimated or final),Simulation extension,accepted_inventory_value_kes,"NUMERIC(20,4)",,YES,Acquisition value assigned to accepted stock,TRANSACTION_DATA,float64,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),id,UUID,PK,NO,Receipt ID,TRANSACTION_DATA,str,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),purchase_order_id,UUID,FK purchase_orders.id,NO,Order,TRANSACTION_DATA,str,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),grn_number,TEXT,"UQ company_id,grn_number",NO,Goods receipt reference,TRANSACTION_DATA,str,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),warehouse_id,UUID,FK warehouses.id,NO,Receipt site,TRANSACTION_DATA,str,0
+purchase_order_deliveries,One goods receipt for one PO,Tendaflow: purchase_order_delivery.py (subset),received_at,TIMESTAMPTZ,,NO,Physical arrival time,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),id,UUID,PK,NO,Receipt line ID,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),delivery_id,UUID,FK purchase_order_deliveries.id,NO,Receipt header,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),purchase_order_item_id,UUID,FK purchase_order_items.id,NO,Original order line,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),catalogue_item_id,UUID,FK catalogue_items.id,NO,Received SKU,TRANSACTION_DATA,str,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_received,INTEGER,,NO,Physical quantity,TRANSACTION_DATA,int64,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_accepted,INTEGER,,NO,Conforming accepted units,TRANSACTION_DATA,int64,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_rejected,INTEGER,,NO,Non-damage rejected units,TRANSACTION_DATA,int64,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),quantity_damaged,INTEGER,,NO,Damaged units counted separately,TRANSACTION_DATA,int64,0
+purchase_order_delivery_items,One inspected receipt line,Tendaflow: purchase_order_delivery.py (subset),exception_reason,TEXT,,YES,Reason for discrepancy,TRANSACTION_DATA,str,8402
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,id,UUID,PK,NO,Order line ID,TRANSACTION_DATA,str,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,purchase_order_id,UUID,FK purchase_orders.id,NO,Order header,TRANSACTION_DATA,str,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,catalogue_item_id,UUID,FK catalogue_items.id,NO,SKU known before receipt (extension),TRANSACTION_DATA,str,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,request_id,UUID,FK customer_requests.id,YES,Optional request link; currently not populated by the generator,TRANSACTION_DATA,float64,10000
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,item_name,TEXT,,NO,Description at order time,TRANSACTION_DATA,str,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,quantity,INTEGER,,NO,Ordered base units,TRANSACTION_DATA,int64,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,unit_price,"NUMERIC(20,4)",,NO,Price in order currency,TRANSACTION_DATA,float64,0
+purchase_order_items,One purchase order line,Adapted: purchase_order_item.py,total_price,"NUMERIC(20,4)",,NO,Quantity times price,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,purchase_order_id,UUID,PK; FK purchase_orders.id,NO,Purchase order id,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,supplier_id,UUID,FK suppliers.id,NO,Supplier id,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,country_code,CHAR(2),,NO,Country code,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,shipping_method,TEXT,,NO,Shipping method,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,order_date,DATE,,NO,Order date,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,expected_dispatch_date,DATE,,NO,Expected dispatch date,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,actual_dispatch_date,DATE,,YES,Actual dispatch date,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,expected_arrival_date,DATE,,YES,Expected arrival date,TRANSACTION_DATA,str,9926
+purchase_order_logistics,One operational PO logistics record,Simulation extension,actual_arrival_date,DATE,,YES,Actual arrival date,TRANSACTION_DATA,str,9926
+purchase_order_logistics,One operational PO logistics record,Simulation extension,expected_customs_clearance_date,DATE,,YES,Expected customs clearance date,TRANSACTION_DATA,str,9926
+purchase_order_logistics,One operational PO logistics record,Simulation extension,actual_customs_clearance_date,DATE,,YES,Actual customs clearance date,TRANSACTION_DATA,str,9926
+purchase_order_logistics,One operational PO logistics record,Simulation extension,expected_receipt_date,DATE,,NO,Expected receipt date,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,actual_receipt_date,DATE,,YES,Actual receipt date,TRANSACTION_DATA,str,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,planned_lead_time_days,INTEGER,,NO,Planned lead time days,TRANSACTION_DATA,int64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,actual_lead_time_days,INTEGER,,YES,Actual lead time days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,dispatch_variance_days,INTEGER,,YES,Dispatch variance days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,supplier_delay_days,INTEGER,,YES,Supplier delay days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,transport_delay_days,INTEGER,,YES,Transport delay days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,customs_delay_days,INTEGER,,YES,Customs delay days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,customs_delay_reason,TEXT,,YES,Customs delay reason,TRANSACTION_DATA,str,9976
+purchase_order_logistics,One operational PO logistics record,Simulation extension,delivery_variance_days,INTEGER,,YES,Delivery variance days,TRANSACTION_DATA,float64,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,delay_causes,TEXT,,YES,Delay causes,TRANSACTION_DATA,str,8111
+purchase_order_logistics,One operational PO logistics record,Simulation extension,on_time_dispatch,BOOLEAN,,YES,Actual dispatch on or before expected dispatch; null if not observed,TRANSACTION_DATA,bool,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,on_time_delivery,BOOLEAN,,YES,Actual receipt on or before expected receipt; null if not observed,TRANSACTION_DATA,bool,0
+purchase_order_logistics,One operational PO logistics record,Simulation extension,receipt_status,TEXT,,NO,Receipt status,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,id,UUID,PK,NO,Purchase order ID,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,supplier_id,UUID,FK suppliers.id,NO,Supplier,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,warehouse_id,UUID,FK warehouses.id,NO,Destination (extension),TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,po_number,TEXT,"UQ company_id,po_number",NO,Order reference,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,issued_at,TIMESTAMPTZ,,NO,Order issue time,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,expected_delivery_date,DATE,,NO,Original requested receipt date,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,supplier_proposed_delivery_date,DATE,,YES,Supplier proposed date,TRANSACTION_DATA,float64,10000
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,agreed_delivery_date,DATE,,NO,Final agreed baseline before delivery (extension),TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,currency,CHAR(3),,NO,Order currency,TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,exchange_rate,"NUMERIC(20,8)",,NO,KES per currency unit,TRANSACTION_DATA,float64,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,total_amount,"NUMERIC(20,4)",,NO,Sum of line amounts in order currency,TRANSACTION_DATA,float64,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,status,TEXT,,NO,"OPEN, COMPLETE, CLOSED_SHORT, CLOSED_WITH_REJECTION or CLOSED_SHORT_WITH_REJECTION",TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,purchase_reason,TEXT,,NO,"OPENING_STOCK, REPLENISHMENT or BUY_TO_ORDER",TRANSACTION_DATA,str,0
+purchase_orders,One order to one supplier and warehouse,Adapted: purchase_order.py,transport_responsibility,TEXT,,NO,BUYER or SUPPLIER (extension),TRANSACTION_DATA,str,0
+sales_batch_allocations,One sale line allocation to one lot,Extension,id,UUID,PK,NO,Allocation ID,TRANSACTION_DATA,str,0
+sales_batch_allocations,One sale line allocation to one lot,Extension,sales_order_item_id,UUID,FK sales_order_items.id,NO,Sale line,TRANSACTION_DATA,str,0
+sales_batch_allocations,One sale line allocation to one lot,Extension,batch_id,UUID,FK product_batches.id,NO,Source lot,TRANSACTION_DATA,str,0
+sales_batch_allocations,One sale line allocation to one lot,Extension,quantity,INTEGER,,NO,Allocated quantity,TRANSACTION_DATA,int64,0
+sales_batch_allocations,One sale line allocation to one lot,Extension,unit_cost_kes,"NUMERIC(20,4)",,NO,"Cost at issue, copied from lot",TRANSACTION_DATA,float64,0
+sales_order_items,One sold SKU line,Extension,id,UUID,PK,NO,Sale line ID,TRANSACTION_DATA,str,0
+sales_order_items,One sold SKU line,Extension,sales_order_id,UUID,FK sales_orders.id,NO,Sale header,TRANSACTION_DATA,str,0
+sales_order_items,One sold SKU line,Extension,item_id,UUID,FK catalogue_items.id,NO,Product,TRANSACTION_DATA,str,0
+sales_order_items,One sold SKU line,Extension,request_id,UUID,FK customer_requests.id,YES,Original demand; null for replacement,TRANSACTION_DATA,str,0
+sales_order_items,One sold SKU line,Extension,quantity,INTEGER,,NO,Units fulfilled,TRANSACTION_DATA,int64,0
+sales_order_items,One sold SKU line,Extension,unit_price_kes,"NUMERIC(20,4)",,NO,Actual net price per unit; zero for free replacement,TRANSACTION_DATA,float64,0
+sales_orders,One recorded customer sale,Extension,id,UUID,PK,NO,Sale identifier,TRANSACTION_DATA,str,0
+sales_orders,One recorded customer sale,Extension,customer_id,UUID,FK customers.id,NO,Customer,TRANSACTION_DATA,str,0
+sales_orders,One recorded customer sale,Extension,warehouse_id,UUID,FK warehouses.id,NO,Selling site,TRANSACTION_DATA,str,0
+sales_orders,One recorded customer sale,Extension,sold_at,TIMESTAMPTZ,,NO,Fulfilment timestamp,TRANSACTION_DATA,str,0
+sales_orders,One recorded customer sale,Extension,sale_type,TEXT,,NO,SALE or REPLACEMENT,TRANSACTION_DATA,str,0
+customer_demand_events,One generated customer demand event,Simulation support,id,UUID,PK,NO,Id,SIMULATION_PARAMETERS,str,0
+customer_demand_events,One generated customer demand event,Simulation support,customer_id,UUID,FK customers.id,NO,Customer id,SIMULATION_PARAMETERS,str,0
+customer_demand_events,One generated customer demand event,Simulation support,item_id,UUID,FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+customer_demand_events,One generated customer demand event,Simulation support,warehouse_id,UUID,FK warehouses.id,NO,Warehouse id,SIMULATION_PARAMETERS,str,0
+customer_demand_events,One generated customer demand event,Simulation support,requested_at,TIMESTAMPTZ,,NO,Requested at,SIMULATION_PARAMETERS,str,0
+customer_demand_events,One generated customer demand event,Simulation support,quantity_requested,INTEGER,,NO,Quantity requested,SIMULATION_PARAMETERS,int64,0
+customer_demand_events,One generated customer demand event,Simulation support,quoted_unit_price_kes,"NUMERIC(20,4)",,NO,Quoted unit price kes,SIMULATION_PARAMETERS,float64,0
+daily_operations_summary,One simulation day,Simulation support,date,DATE,PK,NO,Date,SIMULATION_PARAMETERS,str,0
+daily_operations_summary,One simulation day,Simulation support,requested_units,INTEGER,,NO,Requested units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,received_units,INTEGER,,NO,Received units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,sold_units,INTEGER,,NO,Sold units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,lost_units,INTEGER,,NO,Lost units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,customer_return_units,INTEGER,,NO,Customer return units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,purchase_orders_created,INTEGER,,NO,Purchase orders created,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,closing_stock_units,INTEGER,,NO,Closing stock units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,outstanding_customer_units,INTEGER,,NO,Outstanding customer units,SIMULATION_PARAMETERS,int64,0
+daily_operations_summary,One simulation day,Simulation support,stock_on_order_units,INTEGER,,NO,Stock on order units,SIMULATION_PARAMETERS,int64,0
+demand_parameters,One SKU-warehouse demand assumption,Simulation support,item_id,UUID,PK; FK catalogue_items.id,NO,"Item id (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,str,0
+demand_parameters,One SKU-warehouse demand assumption,Simulation support,warehouse_id,UUID,PK; FK warehouses.id,NO,"Warehouse id (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,str,0
+demand_parameters,One SKU-warehouse demand assumption,Simulation support,expected_daily_demand,"NUMERIC(20,6)",,NO,"Expected daily demand (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+demand_parameters,One SKU-warehouse demand assumption,Simulation support,initial_selling_price_kes,"NUMERIC(20,4)",,NO,"Initial selling price kes (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,purchase_order_id,UUID,FK purchase_orders.id,NO,Purchase order id,SIMULATION_PARAMETERS,str,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,purchase_order_item_id,UUID,PK; FK purchase_order_items.id,NO,Purchase order item id,SIMULATION_PARAMETERS,str,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,supplier_id,UUID,FK suppliers.id,NO,Supplier id,SIMULATION_PARAMETERS,str,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,item_id,UUID,FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,warehouse_id,UUID,FK warehouses.id,NO,Warehouse id,SIMULATION_PARAMETERS,str,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,quantity,INTEGER,,NO,Quantity,SIMULATION_PARAMETERS,int64,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,landed_unit_cost_kes,"NUMERIC(20,4)",,NO,Landed unit cost kes,SIMULATION_PARAMETERS,float64,0
+open_supplier_deliveries,One outstanding PO line at cutoff,Simulation support,scheduled_receipt_date,DATE,,NO,"Simulator scheduled receipt date; internal future outcome, not an observed actual",SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,item_id,UUID,PK; FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,sku,TEXT,,NO,Sku,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,product_name,TEXT,,NO,Product name,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,warehouse_id,UUID,PK; FK warehouses.id,NO,Warehouse id,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,supplier_id,UUID,FK suppliers.id,NO,Supplier id,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,policy_type,TEXT,,NO,Policy type,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,opening_quantity,INTEGER,,NO,Opening quantity,SIMULATION_PARAMETERS,int64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,currency_code,CHAR(3),,NO,Currency code,SIMULATION_PARAMETERS,str,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,unit_purchase_price,"NUMERIC(20,4)",,NO,Unit purchase price,SIMULATION_PARAMETERS,float64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,exchange_rate,"NUMERIC(20,8)",,NO,Exchange rate,SIMULATION_PARAMETERS,float64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,estimated_landed_unit_cost_kes,"NUMERIC(20,4)",,NO,Estimated landed unit cost kes,SIMULATION_PARAMETERS,float64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,estimated_inventory_value_kes,"NUMERIC(20,4)",,NO,Estimated inventory value kes,SIMULATION_PARAMETERS,float64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,standard_lead_time_days,INTEGER,,NO,Standard lead time days,SIMULATION_PARAMETERS,int64,0
+opening_inventory_plan,One SKU-warehouse opening stock plan,Simulation support,target_receipt_date,DATE,,NO,Target receipt date,SIMULATION_PARAMETERS,str,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,request_id,UUID,PK; FK customer_requests.id,NO,Request id,SIMULATION_PARAMETERS,str,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,outstanding_quantity,INTEGER,,NO,Outstanding quantity,SIMULATION_PARAMETERS,int64,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,customer_id,UUID,FK customers.id,NO,Customer id,SIMULATION_PARAMETERS,str,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,item_id,UUID,FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,warehouse_id,UUID,FK warehouses.id,NO,Warehouse id,SIMULATION_PARAMETERS,str,0
+pending_requests,One outstanding customer request at cutoff,Simulation support,requested_at,TIMESTAMPTZ,,NO,Requested at,SIMULATION_PARAMETERS,str,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,item_id,UUID,PK; FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,product_family,TEXT,,NO,Product family,SIMULATION_PARAMETERS,str,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,net_weight_kg,"NUMERIC(20,8)",,NO,Net weight kg,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,gross_weight_kg,"NUMERIC(20,8)",,NO,Gross weight kg,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,package_length_cm,"NUMERIC(20,8)",,NO,Package length cm,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,package_width_cm,"NUMERIC(20,8)",,NO,Package width cm,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,package_height_cm,"NUMERIC(20,8)",,NO,Package height cm,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,package_volume_m3,"NUMERIC(20,8)",,NO,Package volume m3,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,volumetric_weight_kg,"NUMERIC(20,8)",,NO,Volumetric weight kg,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,chargeable_weight_kg,"NUMERIC(20,8)",,NO,Chargeable weight kg,SIMULATION_PARAMETERS,float64,0
+product_logistics_parameters,One SKU physical logistics profile,Simulation support,handling_class,TEXT,,NO,Handling class,SIMULATION_PARAMETERS,str,0
+product_sourcing_profiles,One SKU sourcing classification,Simulation support,item_id,UUID,PK; FK catalogue_items.id,NO,Item id,SIMULATION_PARAMETERS,str,0
+product_sourcing_profiles,One SKU sourcing classification,Simulation support,sourcing_classification,TEXT,,NO,Sourcing classification,SIMULATION_PARAMETERS,str,0
+product_sourcing_profiles,One SKU sourcing classification,Simulation support,local_supplier_count,INTEGER,,NO,Local supplier count,SIMULATION_PARAMETERS,int64,0
+product_sourcing_profiles,One SKU sourcing classification,Simulation support,international_supplier_count,INTEGER,,NO,International supplier count,SIMULATION_PARAMETERS,int64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,supplier_id,UUID,PK; FK suppliers.id,NO,"Supplier id (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,str,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,performance_tier,TEXT,,NO,"Performance tier (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,str,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,on_time_dispatch_probability,"NUMERIC(20,8)",,NO,"On time dispatch probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,early_dispatch_probability,"NUMERIC(20,8)",,NO,"Early dispatch probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,late_dispatch_probability,"NUMERIC(20,8)",,NO,"Late dispatch probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,availability_probability,"NUMERIC(20,8)",,NO,"Availability probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,incomplete_order_probability,"NUMERIC(20,8)",,NO,"Incomplete order probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,defect_probability,"NUMERIC(20,8)",,NO,"Defect probability (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,max_dispatch_delay_days,INTEGER,,NO,"Max dispatch delay days (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,int64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,max_early_dispatch_days,INTEGER,,NO,"Max early dispatch days (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,int64,0
+supplier_performance_profiles,One supplier simulation behaviour profile,Simulation support,price_variability_pct,"NUMERIC(12,4)",,NO,"Price variability pct (simulation assumption, not observed performance)",SIMULATION_PARAMETERS,float64,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,SKU,TRANSACTION_DATA,str,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,warehouse_id,UUID,FK warehouses.id,NO,Site,TRANSACTION_DATA,str,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,batch_id,UUID,FK product_batches.id,NO,Internal lot (extension),TRANSACTION_DATA,str,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,quantity_on_hand,INTEGER,,NO,Closing sellable units at cutoff; includes zero balances,TRANSACTION_DATA,int64,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,id,UUID,PK,NO,Balance ID,TRANSACTION_DATA,str,0
+stock_balances,One lot-site sellable balance at cutoff,Adapted: inventory_stock.py,updated_at,TIMESTAMPTZ,,NO,Snapshot cutoff,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,id,UUID,PK,NO,Movement ID,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,company_id,UUID,FK companies.id,NO,Owning company,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,item_id,UUID,FK catalogue_items.id,NO,SKU,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,warehouse_id,UUID,FK warehouses.id,NO,Site,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,batch_id,UUID,FK product_batches.id,NO,Internal lot (extension),TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,movement_type,TEXT,,NO,Simulation movement code,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,quantity_base,INTEGER,,NO,Signed change in sellable units,TRANSACTION_DATA,int64,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,source_transaction_type,TEXT,,NO,Source entity type,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,source_line_id,UUID,,NO,Polymorphic source ID interpreted using source_transaction_type; no single FK,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,posting_key,TEXT,"UQ company_id,posting_key",NO,Idempotency reference,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,effective_date,DATE,,NO,Business date,TRANSACTION_DATA,str,0
+stock_movements,One signed stock event for one lot and site,Adapted: inventory_stock.py,posted_at,TIMESTAMPTZ,,NO,Event timestamp,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,id,UUID,PK,NO,Id,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,decision_id,UUID,,NO,Groups candidate options for the same purchasing decision; not unique,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,decision_date,DATE,,NO,Decision date,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,warehouse_id,UUID,FK warehouses.id,NO,Warehouse id,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,purchase_reason,TEXT,,NO,Purchase reason,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,decision_status,TEXT,,NO,Decision status,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,purchase_order_id,UUID,FK purchase_orders.id,YES,"PO resulting from the decision, repeated on candidate rows; null when no supplier selected",TRANSACTION_DATA,str,4171
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,is_selected,BOOLEAN,,NO,True only for the winning candidate,TRANSACTION_DATA,bool,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,maximum_wait_days,INTEGER,,YES,Maximum wait days,TRANSACTION_DATA,float64,4190
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,supplier_id,UUID,FK suppliers.id,NO,Supplier id,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,item_id,UUID,FK catalogue_items.id,NO,Item id,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,country_code,CHAR(2),,NO,Country code,TRANSACTION_DATA,str,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,shipping_method,TEXT,,YES,Shipping method,TRANSACTION_DATA,str,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,required_quantity,INTEGER,,NO,Required quantity,TRANSACTION_DATA,int64,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,is_feasible,BOOLEAN,,NO,Is feasible,TRANSACTION_DATA,bool,0
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,rejection_reason,TEXT,,YES,Pipe-separated infeasibility reasons; null for feasible candidates,TRANSACTION_DATA,str,4530
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,order_quantity,INTEGER,,YES,Order quantity,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,minimum_order_quantity,INTEGER,,YES,Minimum order quantity,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,excess_quantity,INTEGER,,YES,Excess quantity,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,discount_pct,"NUMERIC(12,4)",,YES,Discount pct,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,landed_unit_cost_kes,"NUMERIC(20,4)",,YES,Landed unit cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,total_landed_cost_kes,"NUMERIC(20,4)",,YES,Total landed cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,inventory_unit_cost_kes,"NUMERIC(20,4)",,YES,Inventory unit cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,excess_inventory_value_kes,"NUMERIC(20,4)",,YES,Excess inventory value kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,estimated_excess_stock_days,"NUMERIC(20,6)",,YES,Estimated excess stock days,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,estimated_holding_cost_kes,"NUMERIC(20,4)",,YES,Estimated holding cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,estimated_obsolescence_cost_kes,"NUMERIC(20,4)",,YES,Estimated obsolescence cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,expected_defect_cost_kes,"NUMERIC(20,4)",,YES,Expected defect cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,expected_shortage_cost_kes,"NUMERIC(20,4)",,YES,Expected shortage cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,expected_delay_cost_kes,"NUMERIC(20,4)",,YES,Expected delay cost kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,decision_cost_kes,"NUMERIC(20,4)",,YES,Estimated landed cost plus modelled risk and excess-stock allowances; not actual expenditure,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,decision_cost_per_required_unit_kes,"NUMERIC(20,4)",,YES,Decision cost per required unit kes,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,planned_lead_time_days,INTEGER,,YES,Planned lead time days,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,expected_delay_days,"NUMERIC(20,6)",,YES,Expected delay days,TRANSACTION_DATA,float64,590
+supplier_evaluations,One candidate supplier and shipping option per purchasing decision,Simulation extension,risk_adjusted_lead_time_days,INTEGER,,YES,Risk adjusted lead time days,TRANSACTION_DATA,float64,590
+supplier_products,One supplier-SKU sourcing option,Extension,supplier_id,UUID,PK; FK suppliers.id,NO,Supplier,REFERENCE_DATA,str,0
+supplier_products,One supplier-SKU sourcing option,Extension,item_id,UUID,PK; FK catalogue_items.id,NO,Product,REFERENCE_DATA,str,0
+supplier_products,One supplier-SKU sourcing option,Extension,supplier_part_number,TEXT,,YES,Supplier product reference,REFERENCE_DATA,str,0
+supplier_products,One supplier-SKU sourcing option,Extension,unit_purchase_price,"NUMERIC(20,4)",,NO,Current quote per base unit,REFERENCE_DATA,float64,0
+supplier_products,One supplier-SKU sourcing option,Extension,currency_code,CHAR(3),,NO,Quote currency,REFERENCE_DATA,str,0
+supplier_products,One supplier-SKU sourcing option,Extension,standard_lead_time_days,INTEGER,,NO,Reference lead time; for imports this is the sea freight baseline,REFERENCE_DATA,int64,0
+supplier_products,One supplier-SKU sourcing option,Extension,minimum_order_quantity,INTEGER,,NO,Minimum quantity in base units,REFERENCE_DATA,int64,0
+supplier_products,One supplier-SKU sourcing option,Extension,is_active,BOOLEAN,,NO,Current sourcing option,REFERENCE_DATA,bool,0
+supplier_products,One supplier-SKU sourcing option,Extension,price_updated_at,TIMESTAMPTZ,,NO,Quote effective timestamp,REFERENCE_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,id,UUID,PK,NO,Supplier identifier,MASTER_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,name,TEXT,,NO,Fictional supplier name,MASTER_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,currency,CHAR(3),,NO,Default currency,MASTER_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,payment_terms_days,INTEGER,,NO,Agreed credit period,MASTER_DATA,int64,0
+suppliers,One supplier,Adapted: supplier.py,country_code,CHAR(2),,NO,Sourcing country (extension),MASTER_DATA,str,0
+suppliers,One supplier,Adapted: supplier.py,is_active,BOOLEAN,,NO,Current active flag,MASTER_DATA,bool,0
+units_of_measure,One unit,Tendaflow: inventory_master.py,id,UUID,PK,NO,Unit identifier,MASTER_DATA,str,0
+units_of_measure,One unit,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+units_of_measure,One unit,Tendaflow: inventory_master.py,code,TEXT,,NO,Base unit code,MASTER_DATA,str,0
+units_of_measure,One unit,Tendaflow: inventory_master.py,name,TEXT,,NO,Unit name,MASTER_DATA,str,0
+warehouses,One warehouse,Tendaflow: inventory_master.py,id,UUID,PK,NO,Warehouse identifier,MASTER_DATA,str,0
+warehouses,One warehouse,Tendaflow: inventory_master.py,company_id,UUID,FK companies.id,NO,Owning company,MASTER_DATA,str,0
+warehouses,One warehouse,Tendaflow: inventory_master.py,code,TEXT,"UQ company_id,code",NO,Warehouse code,MASTER_DATA,str,0
+warehouses,One warehouse,Tendaflow: inventory_master.py,name,TEXT,,NO,Warehouse name,MASTER_DATA,str,0
